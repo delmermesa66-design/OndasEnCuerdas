@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>Ondas en Cuerdas 1.5</title>
+<style>
+:root{
+  --bg:#071426;--panel:#10233d;--line:rgba(255,255,255,.13);
+  --text:#eef7ff;--muted:#9bb3c7;--green:#27d48a;
+  --cyan:#00f5ff;--yellow:#ffda57;--magenta:#ff4fd8;
+  --orange:#ff8a5b;--red:#ff6b79
+}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{
+  min-width:320px;background:linear-gradient(180deg,#050f1c,#071426);
+  color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
+}
+button,input,select{font:inherit}
+header{
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  padding:12px 14px;border-bottom:1px solid var(--line);background:#06111f
+}
+header h1,header p{margin:0}
+header h1{font-size:1.08rem}
+header p{margin-top:3px;color:var(--muted);font-size:.75rem}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+button,select{
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  color:var(--text);background:rgba(255,255,255,.05)
+}
+button{cursor:pointer}
+button.primary{color:#03190f;background:var(--green);border-color:transparent;font-weight:800}
+main{
+  display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);
+  gap:14px;width:min(1450px,100%);margin:auto;padding:14px
+}
+.panel,.card{
+  min-width:0;border:1px solid var(--line);border-radius:15px;
+  background:linear-gradient(180deg,#122b4b,var(--panel))
+}
+.panel{padding:13px;align-self:start}
+.panel h2,.card h2{margin:0 0 10px;font-size:.92rem}
+.panel label{
+  display:flex;justify-content:space-between;gap:8px;
+  margin:11px 0 5px;font-size:.78rem;font-weight:700
+}
+.panel input[type=range]{width:100%}
+.fixed-source{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-bottom:11px;padding:9px;border:1px solid rgba(0,245,255,.22);
+  border-radius:10px;background:rgba(0,245,255,.045);font-size:.74rem
+}
+.fixed-source strong{color:#bffcff}
+.metrics{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px
+}
+.metrics div{
+  padding:9px;border:1px solid rgba(255,255,255,.09);
+  border-radius:10px;background:rgba(255,255,255,.025)
+}
+.metrics span{display:block;color:var(--muted);font-size:.64rem}
+.metrics strong{display:block;margin-top:4px;font-size:.82rem}
+.mode-card{
+  margin-top:12px;padding:11px;border:1px solid rgba(255,218,87,.25);
+  border-radius:12px;background:rgba(255,218,87,.045)
+}
+.mode-card h3{margin:0 0 7px;font-size:.8rem}
+.mode-line{
+  display:flex;justify-content:space-between;gap:10px;margin:6px 0;
+  font-size:.73rem
+}
+.mode-line span{color:var(--muted)}
+.res-track{
+  height:10px;margin-top:8px;overflow:hidden;border-radius:999px;
+  background:rgba(255,255,255,.08)
+}
+.res-fill{
+  height:100%;width:0%;border-radius:inherit;background:var(--green);
+  transition:width .25s ease,background .25s ease
+}
+.eq-box{
+  margin-top:13px;padding:11px;border:1px solid rgba(0,245,255,.24);
+  border-radius:12px;background:rgba(0,245,255,.04)
+}
+.eq-box h3{margin:0 0 7px;font-size:.8rem}
+.eq{
+  margin:7px 0;padding:8px;border-radius:9px;background:#071628;
+  color:#dffcff;text-align:center;font-family:"Cambria Math",Georgia,serif;
+  font-size:1rem;overflow-wrap:anywhere
+}
+.calc{
+  margin-top:8px;padding:9px;border-radius:9px;background:rgba(255,255,255,.035);
+  font-size:.71rem;line-height:1.45;color:#d8edf9
+}
+.question{
+  margin-top:12px;padding:11px;border:1px solid rgba(39,212,138,.24);
+  border-radius:12px;background:rgba(39,212,138,.045)
+}
+.question h3{margin:0 0 6px;font-size:.8rem}
+.question p{margin:0 0 8px;color:#dffaff;font-size:.74rem}
+.qanswers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.feedback{
+  margin-top:8px;padding:9px;border-radius:9px;font-size:.72rem;display:none
+}
+.feedback.ok{
+  display:block;color:#baffd6;background:rgba(39,212,138,.1);
+  border:1px solid rgba(39,212,138,.3)
+}
+.feedback.bad{
+  display:block;color:#ffd0d5;background:rgba(255,107,121,.08);
+  border:1px solid rgba(255,107,121,.3)
+}
+.workspace{display:grid;gap:14px;min-width:0}
+.card{padding:12px;overflow:hidden}
+.head{
+  display:flex;justify-content:space-between;gap:10px;align-items:center
+}
+.head h2,.head p{margin-bottom:0}
+.head p{margin-top:3px;color:var(--muted);font-size:.7rem}
+.status{
+  padding:6px 9px;border-radius:999px;border:1px solid rgba(0,245,255,.25);
+  color:#bffcff;background:rgba(0,245,255,.06);font-size:.7rem;white-space:nowrap
+}
+canvas{
+  display:block;width:100%;max-width:100%;
+  border-radius:10px;background:#050912
+}
+#wave{height:clamp(360px,52vw,520px)}
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;
+  color:var(--muted);font-size:.69rem
+}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%}
+.node{background:var(--yellow)}
+.antinode{background:var(--cyan)}
+.line{width:24px;height:3px;border-radius:4px}
+.string{background:var(--magenta)}
+.tension{background:var(--yellow)}
+.summary{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px
+}
+.summary div{
+  padding:9px;border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;background:rgba(255,255,255,.025);text-align:center
+}
+.summary span{display:block;color:var(--muted);font-size:.64rem}
+.summary strong{display:block;margin-top:4px;font-size:.85rem}
+footer{padding:16px;color:var(--muted);text-align:center;font-size:.68rem}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+@media(max-width:720px){
+  header{align-items:flex-start;flex-direction:column}
+  .actions{width:100%}
+  .actions>*{flex:1 1 calc(50% - 7px)}
+  main{padding:9px}
+  #wave{height:410px}
+  .summary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .qanswers{grid-template-columns:1fr}
+  .actions>*{flex:1 1 100%}
+  .metrics{grid-template-columns:1fr 1fr}
+  #wave{height:370px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Laboratorio Virtual de Ondas en Cuerdas</h1>
+    <p>Los modos cambian automáticamente cuando cambian T, m o L.</p>
+  </div>
+  <div class="actions">
+    <button id="start" class="primary">Iniciar</button>
+    <button id="reset">Reiniciar</button>
+    <button id="slow">Cámara lenta</button>
+    <select id="speed">
+      <option value=".20">0.20×</option>
+      <option value=".35">0.35×</option>
+      <option value=".50">0.50×</option>
+      <option value="1" selected>1×</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <h2>Variables modificables</h2>
+
+    <div class="fixed-source">
+      <span>Frecuencia fija del generador</span>
+      <strong>50 Hz</strong>
+    </div>
+
+    <label>Tensión T <span id="Tout">100 N</span></label>
+    <input id="T" type="range" min="20" max="500" step="5" value="100">
+
+    <label>Masa de la cuerda m <span id="mout">0.020 kg</span></label>
+    <input id="m" type="range" min=".005" max=".200" step=".005" value=".020">
+
+    <label>Longitud de la cuerda L <span id="Lout">2.00 m</span></label>
+    <input id="L" type="range" min="1" max="5" step=".1" value="2">
+
+    <div class="metrics">
+      <div><span>Densidad lineal μ=m/L</span><strong id="muout">0.010 kg/m</strong></div>
+      <div><span>Velocidad v</span><strong id="vout">100.00 m/s</strong></div>
+      <div><span>Modo calculado n*</span><strong id="ncalc">2.00</strong></div>
+      <div><span>Armónico representado</span><strong id="nout">2</strong></div>
+      <div><span>Nodos</span><strong id="nodes">3</strong></div>
+      <div><span>Vientres</span><strong id="antinodes">2</strong></div>
+    </div>
+
+    <div class="mode-card">
+      <h3>Correspondencia teoría–simulación</h3>
+      <div class="mode-line"><span>λ del modo</span><strong id="lambdaout">2.00 m</strong></div>
+      <div class="mode-line"><span>Frecuencia natural fₙ</span><strong id="fnout">50.00 Hz</strong></div>
+      <div class="mode-line"><span>Diferencia con el generador</span><strong id="errorout">0.0 %</strong></div>
+      <div class="res-track"><div id="resfill" class="res-fill"></div></div>
+    </div>
+
+    <div class="eq-box">
+      <h3>Ecuaciones algebraicas usadas</h3>
+      <div class="eq">μ = m / L</div>
+      <div class="eq">v = √(T / μ)</div>
+      <div class="eq">n* = 2Lf<sub>g</sub> / v</div>
+      <div class="eq">λ<sub>n</sub> = 2L / n</div>
+      <div class="eq">f<sub>n</sub> = nv / 2L</div>
+      <div id="calcText" class="calc"></div>
+    </div>
+
+    <div class="question">
+      <h3>Pregunta de predicción</h3>
+      <p id="qtext">Modifica una variable para generar una pregunta.</p>
+      <div id="qanswers" class="qanswers"></div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <section class="card">
+      <div class="head">
+        <div>
+          <h2>Cuerda tensa: modo compatible con los cálculos</h2>
+          <p>El número de nodos y vientres se actualiza al cambiar las variables.</p>
+        </div>
+        <div id="status" class="status">2.º armónico</div>
+      </div>
+
+      <canvas id="wave"></canvas>
+
+      <div class="legend">
+        <span><i class="line string"></i>Cuerda vibrante</span>
+        <span><i class="dot node"></i>Nodo</span>
+        <span><i class="dot antinode"></i>Vientre</span>
+        <span><i class="line tension"></i>Tensión</span>
+      </div>
+
+      <div class="summary">
+        <div><span>Modo</span><strong id="sumMode">n=2</strong></div>
+        <div><span>Nodos</span><strong id="sumNodes">3</strong></div>
+        <div><span>Vientres</span><strong id="sumAntinodes">2</strong></div>
+        <div><span>Resonancia</span><strong id="sumRes">Alta</strong></div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>Aplicación didáctica para Física de grado 11 · Versión 1.5</footer>
+
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const e={
+  start:$("start"),reset:$("reset"),slow:$("slow"),speed:$("speed"),
+  T:$("T"),m:$("m"),L:$("L"),
+  Tout:$("Tout"),mout:$("mout"),Lout:$("Lout"),
+  muout:$("muout"),vout:$("vout"),ncalc:$("ncalc"),nout:$("nout"),
+  nodes:$("nodes"),antinodes:$("antinodes"),lambdaout:$("lambdaout"),
+  fnout:$("fnout"),errorout:$("errorout"),resfill:$("resfill"),
+  calcText:$("calcText"),qtext:$("qtext"),qanswers:$("qanswers"),
+  feedback:$("feedback"),status:$("status"),wave:$("wave"),
+  sumMode:$("sumMode"),sumNodes:$("sumNodes"),
+  sumAntinodes:$("sumAntinodes"),sumRes:$("sumRes")
+};
+
+const ctx=e.wave.getContext("2d");
+const generatorFrequency=50;
+const maxMode=8;
+const baseAmplitude=0.115;
+
+const s={
+  run:false,
+  phase:0,
+  last:performance.now(),
+  speed:1,
+  shownN:2,
+  targetN:2,
+  fade:1,
+  fadeDirection:0,
+  displayed:{T:+e.T.value,m:+e.m.value,L:+e.L.value},
+  targets:{T:+e.T.value,m:+e.m.value,L:+e.L.value},
+  lastVals:{T:+e.T.value,m:+e.m.value,L:+e.L.value}
+};
+
+function physical(values=s.displayed){
+  const T=values.T,m=values.m,L=values.L;
+  const mu=m/L;
+  const v=Math.sqrt(T/mu);
+  const nCalc=2*L*generatorFrequency/v;
+  const nearest=Math.max(1,Math.min(maxMode,Math.round(nCalc)));
+  const wavelength=2*L/nearest;
+  const fn=nearest*v/(2*L);
+  const error=Math.abs(generatorFrequency-fn)/generatorFrequency*100;
+  const resonance=Math.max(0,1-error/35);
+  return{T,m,L,mu,v,nCalc,nearest,wavelength,fn,error,resonance}
+}
+
+function smooth(current,target,rate,dt){
+  return current+(target-current)*(1-Math.exp(-rate*dt));
+}
+
+function updateDisplayed(dt){
+  s.displayed.T=smooth(s.displayed.T,s.targets.T,6,dt);
+  s.displayed.m=smooth(s.displayed.m,s.targets.m,6,dt);
+  s.displayed.L=smooth(s.displayed.L,s.targets.L,6,dt);
+}
+
+function requestModeChange(n){
+  if(n===s.targetN)return;
+  s.targetN=n;
+  s.fadeDirection=-1;
+}
+
+function updateModeTransition(dt){
+  if(s.fadeDirection===-1){
+    s.fade-=dt*4.5;
+    if(s.fade<=0){
+      s.fade=0;
+      s.shownN=s.targetN;
+      s.phase=0;
+      s.fadeDirection=1;
+    }
+  }else if(s.fadeDirection===1){
+    s.fade+=dt*4.5;
+    if(s.fade>=1){
+      s.fade=1;
+      s.fadeDirection=0;
+    }
+  }
+}
+
+function displacement(x){
+  const q=physical();
+  const visibleAmplitude=baseAmplitude*(0.35+0.65*q.resonance)*s.fade;
+  return visibleAmplitude*Math.sin(s.shownN*Math.PI*x/q.L)*Math.cos(s.phase);
+}
+
+function fit(){
+  const r=e.wave.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  e.wave.width=Math.max(2,Math.floor(r.width*dpr));
+  e.wave.height=Math.max(2,Math.floor(r.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{w:r.width,h:r.height}
+}
+
+function ordinal(n){
+  return n===1?"1.er":n===2?"2.º":n===3?"3.er":`${n}.º`;
+}
+
+function updateText(){
+  const q=physical();
+  requestModeChange(q.nearest);
+
+  e.Tout.textContent=(+e.T.value).toFixed(0)+" N";
+  e.mout.textContent=(+e.m.value).toFixed(3)+" kg";
+  e.Lout.textContent=(+e.L.value).toFixed(2)+" m";
+
+  e.muout.textContent=q.mu.toFixed(3)+" kg/m";
+  e.vout.textContent=q.v.toFixed(2)+" m/s";
+  e.ncalc.textContent=q.nCalc.toFixed(2);
+  e.nout.textContent=s.targetN;
+  e.nodes.textContent=s.targetN+1;
+  e.antinodes.textContent=s.targetN;
+
+  e.lambdaout.textContent=(2*q.L/s.targetN).toFixed(2)+" m";
+  const fnTarget=s.targetN*q.v/(2*q.L);
+  const errorTarget=Math.abs(generatorFrequency-fnTarget)/generatorFrequency*100;
+  e.fnout.textContent=fnTarget.toFixed(2)+" Hz";
+  e.errorout.textContent=errorTarget.toFixed(1)+" %";
+
+  const quality=Math.max(0,100-errorTarget*2.8);
+  e.resfill.style.width=quality.toFixed(0)+"%";
+  e.resfill.style.background=quality>70?"#27d48a":quality>35?"#ffda57":"#ff8a5b";
+
+  e.status.textContent=`${ordinal(s.targetN)} armónico`;
+  e.sumMode.textContent=`n=${s.targetN}`;
+  e.sumNodes.textContent=s.targetN+1;
+  e.sumAntinodes.textContent=s.targetN;
+  e.sumRes.textContent=quality>70?"Alta":quality>35?"Media":"Baja";
+
+  e.calcText.innerHTML=
+    `μ = ${q.m.toFixed(3)} / ${q.L.toFixed(2)} = <b>${q.mu.toFixed(3)} kg/m</b><br>`+
+    `v = √(${q.T.toFixed(0)} / ${q.mu.toFixed(3)}) = <b>${q.v.toFixed(2)} m/s</b><br>`+
+    `n* = 2(${q.L.toFixed(2)})(${generatorFrequency}) / ${q.v.toFixed(2)} = <b>${q.nCalc.toFixed(2)}</b><br>`+
+    `Modo entero más cercano: <b>n = ${s.targetN}</b> → nodos = <b>${s.targetN+1}</b>, vientres = <b>${s.targetN}</b>`;
+}
+
+function arrow(x1,y1,x2,y2,color){
+  const a=Math.atan2(y2-y1,x2-x1),h=8;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-Math.PI/6),y2-h*Math.sin(a-Math.PI/6));
+  ctx.lineTo(x2-h*Math.cos(a+Math.PI/6),y2-h*Math.sin(a+Math.PI/6));
+  ctx.closePath();ctx.fill();
+}
+
+function draw(){
+  const{w,h}=fit();
+  const q=physical();
+  ctx.clearRect(0,0,w,h);
+
+  const mid=h*.41;
+  const left=Math.max(44,w*.06);
+  const pulleyX=w-Math.max(116,w*.13);
+  const radius=22;
+  const right=pulleyX-radius;
+  const plot=right-left;
+  const scale=(h*.28)/baseAmplitude;
+
+  ctx.strokeStyle="rgba(255,255,255,.18)";
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
+
+  ctx.strokeStyle="#ff4fd8";
+  ctx.shadowColor="rgba(255,79,216,.55)";
+  ctx.shadowBlur=7;
+  ctx.lineWidth=4;
+  ctx.beginPath();
+
+  const samples=500;
+  for(let i=0;i<=samples;i++){
+    const x=q.L*i/samples;
+    const px=left+plot*i/samples;
+    const py=mid-displacement(x)*scale;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  ctx.fillStyle="#27d48a";
+  ctx.fillRect(left-4,mid-44,7,88);
+
+  ctx.fillStyle="#26384c";
+  ctx.strokeStyle="#dff4ff";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(pulleyX,mid,radius,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+
+  ctx.strokeStyle="#ffda57";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(right,mid);
+  ctx.lineTo(pulleyX,mid);
+  ctx.stroke();
+
+  const verticalX=pulleyX;
+  const massY=Math.min(mid+150,h-72);
+  ctx.beginPath();
+  ctx.moveTo(verticalX,mid+radius);
+  ctx.lineTo(verticalX,massY-22);
+  ctx.stroke();
+
+  const massEq=q.T/9.81;
+  const massW=Math.min(64,36+massEq*.38);
+  const massH=42;
+  ctx.fillStyle="#ff8a5b";
+  ctx.fillRect(verticalX-massW/2,massY-massH/2,massW,massH);
+
+  ctx.fillStyle="#fff";
+  ctx.font="11px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText("masa tensora",verticalX,massY+4);
+  ctx.fillText("m≈"+massEq.toFixed(1)+" kg",verticalX,massY+massH/2+18);
+
+  ctx.textAlign="left";
+  ctx.fillStyle="#ffda57";
+  ctx.font="12px system-ui";
+  ctx.fillText("T="+q.T.toFixed(0)+" N",pulleyX-34,mid-34);
+  arrow(pulleyX-74,mid-20,pulleyX-29,mid-20,"#ffda57");
+
+  ctx.font="11px system-ui";
+  for(let j=0;j<=s.shownN;j++){
+    const x=left+plot*j/s.shownN;
+    ctx.fillStyle="#ffda57";
+    ctx.beginPath();ctx.arc(x,mid,5,0,Math.PI*2);ctx.fill();
+    ctx.textAlign="center";
+    ctx.fillText("Nodo",x,mid+22);
+  }
+
+  for(let j=0;j<s.shownN;j++){
+    const xx=q.L*(j+.5)/s.shownN;
+    const x=left+plot*(j+.5)/s.shownN;
+    const yy=mid-displacement(xx)*scale;
+    ctx.fillStyle="#00f5ff";
+    ctx.beginPath();ctx.arc(x,yy,5,0,Math.PI*2);ctx.fill();
+    ctx.fillText("Vientre",x,yy-12);
+  }
+
+  ctx.textAlign="left";
+  ctx.fillStyle="#dff4ff";
+  ctx.fillText("Generador 50 Hz",left-8,24);
+
+  ctx.fillStyle="rgba(255,255,255,.78)";
+  ctx.font="12px system-ui";
+  ctx.fillText(`Modo mostrado: n=${s.shownN}`,left, h-22);
+}
+
+function ask(key,oldV,newV){
+  const before=physical({T:s.lastVals.T,m:s.lastVals.m,L:s.lastVals.L});
+  const temp={T:s.targets.T,m:s.targets.m,L:s.targets.L};
+  temp[key]=newV;
+  const after=physical(temp);
+
+  const qs={
+    T:{
+      text:`La tensión cambió de ${oldV.toFixed(0)} N a ${newV.toFixed(0)} N. El valor n* pasa aproximadamente de ${before.nCalc.toFixed(2)} a ${after.nCalc.toFixed(2)}. ¿Qué tendencia tendrá el número de vientres?`,
+      ans:[["Puede disminuir","down"],["Puede aumentar","up"],["Nunca cambia","same"]],
+      ok:newV>oldV?"down":"up",
+      exp:"Al aumentar T, aumenta v. Como n*=2Lf/v, el modo compatible tiende a disminuir."
+    },
+    m:{
+      text:`La masa de la cuerda cambió de ${oldV.toFixed(3)} kg a ${newV.toFixed(3)} kg. ¿Qué tendencia tendrá el número de vientres?`,
+      ans:[["Puede aumentar","up"],["Puede disminuir","down"]],
+      ok:newV>oldV?"up":"down",
+      exp:"Al aumentar m aumenta μ, disminuye v y n*=2Lf/v tiende a aumentar."
+    },
+    L:{
+      text:`La longitud cambió de ${oldV.toFixed(1)} m a ${newV.toFixed(1)} m. ¿Puede cambiar el número de nodos y vientres?`,
+      ans:[["Sí","yes"],["No","no"]],
+      ok:"yes",
+      exp:"Sí. El modo depende de n*=2Lf/v y también μ=m/L cambia con L."
+    }
+  };
+
+  const q=qs[key];
+  e.qtext.textContent=q.text;
+  e.qanswers.innerHTML=q.ans.map(([lab,val])=>`<button data-v="${val}">${lab}</button>`).join("");
+  e.feedback.className="feedback";
+  e.feedback.textContent="";
+
+  e.qanswers.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const good=btn.dataset.v===q.ok;
+      e.feedback.className="feedback "+(good?"ok":"bad");
+      e.feedback.textContent=(good?"Correcto. ":"Revisa los cálculos mostrados. ")+q.exp;
+    });
+  });
+}
+
+function bind(){
+  e.start.addEventListener("click",()=>{
+    s.run=!s.run;
+    e.start.textContent=s.run?"Pausar":"Iniciar";
+  });
+
+  e.reset.addEventListener("click",()=>{
+    s.run=false;
+    s.phase=0;
+    s.displayed={T:+e.T.value,m:+e.m.value,L:+e.L.value};
+    s.targets={T:+e.T.value,m:+e.m.value,L:+e.L.value};
+    const q=physical(s.displayed);
+    s.shownN=q.nearest;
+    s.targetN=q.nearest;
+    s.fade=1;
+    s.fadeDirection=0;
+    e.start.textContent="Iniciar";
+    updateText();
+    draw();
+  });
+
+  e.speed.addEventListener("change",()=>s.speed=+e.speed.value);
+
+  e.slow.addEventListener("click",()=>{
+    s.speed=s.speed===.20?1:.20;
+    e.speed.value=String(s.speed);
+    e.slow.textContent=s.speed===.20?"Velocidad normal":"Cámara lenta";
+  });
+
+  [["T","T"],["m","m"],["L","L"]].forEach(([id,key])=>{
+    e[id].addEventListener("input",()=>{
+      const old=s.lastVals[key];
+      const nv=+e[id].value;
+      if(nv!==old){
+        ask(key,old,nv);
+        s.lastVals[key]=nv;
+      }
+      s.targets[key]=nv;
+      updateText();
+    });
+  });
+
+  addEventListener("resize",draw);
+}
+
+function loop(now){
+  const dt=Math.min((now-s.last)/1000,.05);
+  s.last=now;
+
+  updateDisplayed(dt);
+  updateModeTransition(dt);
+
+  if(s.run){
+    const q=physical();
+    const visualFrequency=Math.min(1.25,Math.max(.22,q.fn/70));
+    s.phase=(s.phase+2*Math.PI*visualFrequency*dt*s.speed)%(2*Math.PI);
+  }
+
+  updateText();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+bind();
+const initial=physical(s.displayed);
+s.shownN=initial.nearest;
+s.targetN=initial.nearest;
+updateText();
+draw();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Versión 1.5: el armónico se calcula con n*=2Lf_g/v. Cambiar tensión, masa o longitud modifica nodos y vientres cuando cambia el entero más cercano.
